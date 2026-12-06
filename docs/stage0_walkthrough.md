@@ -106,30 +106,6 @@ very small (sessions 5 and 51).
 **What follows.** R-peak detection has to be validated per session by position, not by intervals alone. The
 project's own detector (step 2) has these 16 sessions as a test case.
 
-## 6. Has this been done already?
-
-Details and search terms are in [`docs/prior_art.md`](prior_art.md). In short:
-
-- One study measured the HEP in the same 17 people in three sessions and reports very poor reliability over time
-  (Verdonk et al. 2021).
-- Two reviews from 2026 document that HEP methods differ widely between studies.
-- No study was found that reports split-half reliability, a beats-needed curve, or reliability across pipelines.
-
-The search read titles and abstracts, not full texts.
-
-## 7. Where step 1 leaves the project
-
-| Question | Answer |
-| --- | --- |
-| Dataset A usable? | Yes on timing and intervals. Two of five participants fail the planned CFA check; one of them passes once slow drift is filtered out, one fails either way. The written criterion is not met. |
-| Dataset B usable? | Yes on alignment. Heartbeat detection must be validated per session. |
-| Already published? | Not found. |
-
-Six decisions are open before step 2 can start; they are listed in [`docs/decisions.md`](decisions.md).
-
-**Not checked in step 1:** the EEG of dataset B beyond sessions 01, 05 and 09; dataset A beyond 5 of its 65
-usable participants; the full texts of the prior-art papers.
-
 ## Terms
 
 | Term | Meaning |
