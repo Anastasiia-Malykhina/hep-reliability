@@ -1,0 +1,43 @@
+# All parameters live here. Scripts read this file; nothing is hard-coded in src/.
+seed: 20261126
+
+paths:
+  data: data                 # gitignored
+  derivatives: derivatives   # gitignored
+  figures: reports/figures
+  reports: reports
+
+dataset_a:                   # OpenNeuro ds003838 (Pavlov et al. 2022), CC0
+  name: ds003838
+  version: 1.0.6
+  # Public OpenNeuro bucket, addressed as <bucket>.s3.amazonaws.com
+  s3_base: https://openneuro.org.s3.amazonaws.com/
+  sfreq: 1000
+  # sub-032 was named in the brief; the other four were drawn at random (numpy
+  # default_rng(20261126).choice, no replacement) from the 64 other participants
+  # that have both EEG and ECG.
+  stage0_subjects: [sub-032, sub-034, sub-038, sub-047, sub-090]
+
+dataset_b:                   # Liu et al. 2024, figshare 24877770, CC BY 4.0
+  name: liu2024
+  figshare_article_id: 24877770   # the download URL and exact size are read from the figshare API
+  sfreq: 500
+  # Sessions 1-9 share one compressed block of the archive, so these three can be
+  # read without downloading the other 51 recordings. They are NOT spread over the
+  # three months of the study.
+  stage0_sessions: [1, 5, 9]
+
+stage0:
+  ibi_min_ms: 400            # inter-beat intervals outside [min, max] count as implausible
+  ibi_max_ms: 1500
+  max_bad_ibi_frac: 0.05     # go/no-go threshold from the brief
+  ecg_plot_start_s: 60       # 10 s excerpt shown in the ECG figure
+  ecg_plot_dur_s: 10
+  epoch_tmin: -0.2
+  epoch_tmax: 0.6
+  display_baseline: [-0.2, -0.1]   # mean of this window is subtracted from the average (display only)
+  cfa_window: [-0.05, 0.05]        # where the cardiac field artifact is expected
+  n_surrogates: 200
+  qrs_tolerance_ms: 30             # a detected peak counts as 'at the QRS' within this distance of the steepest ECG slope
+  min_peaks_at_qrs_frac: 0.95      # a recording passes the position check when more than this share of marks is at the QRS
+  cfa_filter_hz: [0.5, 40]         # supplementary CFA check only; the primary check uses the EEG as shared
