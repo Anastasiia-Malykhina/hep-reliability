@@ -75,7 +75,7 @@ filtered out; sub-038 does not pass either way. Dataset B: all three sessions pa
 
 **Comment.** The written go criterion for dataset A ("visible CFA in all five") is therefore not met. The filtered
 variant was added after seeing the first results and is labelled as supplementary. Whether to accept dataset A
-anyway is an open decision in [`docs/decisions.md`](decisions.md).
+anyway is an open decision.
 
 ## 5. The main finding: plausible intervals, wrong wave
 

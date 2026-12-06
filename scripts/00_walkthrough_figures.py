@@ -1,4 +1,4 @@
-"""Stage 0, step 3: two explanatory figures for docs/stage0_walkthrough.md.
+"""Stage 0, step 3: explanatory figures for README.md and docs/stage0_walkthrough.md.
 
 Run after scripts/00_check_data.py (it reads reports/stage0_dataset_b_all_ecg.csv).
 
@@ -10,6 +10,10 @@ not an HEP estimate.
 
 Figure 2 (stage0_detector_qc.png) shows why inter-beat intervals are not enough to validate R-peak
 detection: in some sessions of dataset B the library detector marks an earlier wave of the heartbeat.
+
+Figure 3 (readme_finding.png) is a shorter version of figure 2 for the landing page, built from the same data.
+
+Figure 4 (readme_roadmap.png) is the project roadmap; the step statuses are set in ROADMAP below.
 """
 from __future__ import annotations
 
@@ -31,6 +35,12 @@ OVERVIEW_CHANNEL = "Cz"
 OVERVIEW_DUR_S = 6.0
 QC_SESSIONS = (9, 21)            # one session from the early block (1-14) and one from the later block
 QC_HALF_WINDOW_S = 0.3
+ROADMAP = [                      # update the status when a step is finished: "Done", "Next" or "Planned"
+    {"title": "Check the data", "what": "timing, heartbeats,\nprior work", "status": "Done"},
+    {"title": "Build the HEP", "what": "own heartbeat detector,\ndefault pipeline", "status": "Next"},
+    {"title": "Measure reliability", "what": "48 pipelines,\nheartbeats needed", "status": "Planned"},
+    {"title": "Track one person", "what": "60 sessions,\nday to day", "status": "Planned"},
+]
 
 
 def overview_record(cfg: dict) -> dict:
@@ -73,9 +83,11 @@ def main() -> None:
     plotting.plot_overview(overview_record(cfg), figdir / "stage0_overview.png")
     table = pd.read_csv(ROOT / cfg["paths"]["reports"] / "stage0_dataset_b_all_ecg.csv")
     limits = {"at_qrs_min": cfg["stage0"]["min_peaks_at_qrs_frac"], "bad_ibi_max": cfg["stage0"]["max_bad_ibi_frac"]}
-    plotting.plot_detector_qc([qc_example(cfg, s) for s in QC_SESSIONS], table, limits,
-                              figdir / "stage0_detector_qc.png")
-    print("wrote", figdir / "stage0_overview.png", "and", figdir / "stage0_detector_qc.png")
+    examples = [qc_example(cfg, s) for s in QC_SESSIONS]
+    plotting.plot_detector_qc(examples, table, limits, figdir / "stage0_detector_qc.png")
+    plotting.plot_finding(examples[::-1], table, limits, figdir / "readme_finding.png")
+    plotting.plot_roadmap(ROADMAP, figdir / "readme_roadmap.png")
+    print("wrote 4 figures to", figdir)
 
 
 if __name__ == "__main__":

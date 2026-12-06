@@ -188,3 +188,85 @@ def plot_detector_qc(examples: list[dict], table, limits: dict, path) -> plt.Fig
     a_pos.text(0.6, 100 * limits["at_qrs_min"] - 4, "required", ha="left", va="top", fontsize=TICK, color="0.35")
     fig.savefig(path)
     return fig
+
+
+def plot_finding(examples: list[dict], table, limits: dict, path) -> plt.Figure:
+    """Summary figure for the landing page: detector marks in two sessions, and both checks as pass/fail tiles."""
+    from matplotlib.lines import Line2D
+    set_style()
+    fig = plt.figure(figsize=(7.2, 4.2))
+    top = fig.add_gridspec(2, len(examples), height_ratios=[1.7, 1.0], hspace=0.1, wspace=0.12,
+                           left=0.075, right=0.985, top=0.94, bottom=0.42)
+    tiles = fig.add_gridspec(1, 1, left=0.215, right=0.985, top=0.25, bottom=0.1)
+    for j, ex in enumerate(examples):
+        a_wave = fig.add_subplot(top[0, j])
+        a_hist = fig.add_subplot(top[1, j], sharex=a_wave)
+        away = 100 * (1 - ex["at_qrs_frac"])
+        a_wave.plot(ex["t_ms"], ex["ecg_avg"], color="0.15", lw=1.1)
+        a_wave.set_title(f"Session {ex['session']:02d}: {away:.0f}% of marks miss the main spike")
+        a_wave.tick_params(labelbottom=False)
+        a_wave.set_yticks([])
+        a_wave.spines["left"].set_visible(False)
+        a_hist.hist(ex["mark_ms"], bins=np.arange(ex["t_ms"][0], ex["t_ms"][-1] + 10, 10), color=MARK, lw=0)
+        a_hist.set_yticks([])
+        a_hist.spines["left"].set_visible(False)
+        a_hist.set_xlabel("Time relative to the main spike of the heartbeat (ms)")
+        a_hist.margins(x=0)
+        for ax in (a_wave, a_hist):
+            ax.axvline(0, color="0.35", lw=0.5, ls=":")
+        if j == 0:
+            a_wave.set_ylabel("Average\nheartbeat (ECG)")
+            a_hist.set_ylabel("Detector\nmarks")
+    sess = table["session"].to_numpy()
+    pos_ok = table["peaks_at_qrs_frac"].to_numpy() > limits["at_qrs_min"]
+    ibi_ok = table["bad_ibi_frac"].to_numpy() < limits["bad_ibi_max"]
+    a_t = fig.add_subplot(tiles[0])
+    for y, ok in ((1, ibi_ok), (0, pos_ok)):
+        a_t.scatter(sess[ok], np.full(ok.sum(), y), marker="s", s=22, color=REAL, lw=0)
+        a_t.scatter(sess[~ok], np.full((~ok).sum(), y), marker="s", s=22, color=MARK, lw=0)
+        a_t.text(len(sess) + 1.6, y, f"{int(ok.sum())} of {len(sess)} pass", va="center", ha="left", fontsize=SMALL)
+    a_t.set_yticks([1, 0], ["Usual check:\ntime between beats", "Position check:\nmark on the main spike"])
+    a_t.set_ylim(-0.6, 1.6)
+    a_t.set_xlim(0, len(sess) + 9.5)
+    a_t.set_xticks([1, 10, 20, 30, 40, 50, 60])
+    a_t.set_xlabel("Session")
+    a_t.tick_params(axis="y", length=0)
+    a_t.spines["left"].set_visible(False)
+    a_t.spines["bottom"].set_bounds(1, len(sess))
+    a_t.set_title(f"The same detector across all {len(sess)} sessions")
+    handles = [Line2D([], [], ls="none", marker="s", ms=5, color=REAL, label="pass"),
+               Line2D([], [], ls="none", marker="s", ms=5, color=MARK, label="fail")]
+    a_t.legend(handles=handles, loc="lower right", bbox_to_anchor=(1.0, 1.0), ncol=2, handletextpad=0.1,
+               columnspacing=1.0, borderaxespad=0.1)
+    fig.savefig(path)
+    return fig
+
+
+def plot_roadmap(steps: list[dict], path) -> plt.Figure:
+    """Project roadmap for the landing page: one box per step, filled when the step is done."""
+    from matplotlib.patches import FancyBboxPatch
+    set_style()
+    fig, ax = plt.subplots(figsize=(7.2, 1.35))
+    ax.set_axis_off()
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    n = len(steps)
+    gap = 0.035
+    width = (1 - gap * (n - 1)) / n
+    for k, step in enumerate(steps):
+        x0 = k * (width + gap)
+        done = step["status"] == "Done"
+        face, edge, ink = (REAL, REAL, "white") if done else ("white", "0.6", "0.15")
+        ax.add_patch(FancyBboxPatch((x0 + 0.006, 0.2), width - 0.012, 0.74, boxstyle="round,pad=0.0,rounding_size=0.03",
+                                    fc=face, ec=edge, lw=0.9, mutation_aspect=7.2 / 1.35 * 0.2))
+        ax.text(x0 + 0.022, 0.83, f"Step {k + 1}", fontsize=TICK, color=ink, va="center")
+        ax.text(x0 + 0.022, 0.64, step["title"], fontsize=BASE, color=ink, va="center", fontweight="bold")
+        ax.text(x0 + 0.022, 0.4, step["what"], fontsize=SMALL, color=ink, va="center", linespacing=1.25)
+        ax.text(x0 + width / 2, 0.07, step["status"], fontsize=SMALL, ha="center", va="center",
+                color=REAL if done else "0.4", fontweight="bold" if done else "normal")
+        if k < n - 1:
+            ax.annotate("", xy=(x0 + width + gap - 0.004, 0.57), xytext=(x0 + width + 0.004, 0.57),
+                        arrowprops={"arrowstyle": "-|>", "color": "0.5", "lw": 0.8, "mutation_scale": 7})
+    fig.subplots_adjust(left=0.01, right=0.99, top=0.98, bottom=0.02)
+    fig.savefig(path)
+    return fig
