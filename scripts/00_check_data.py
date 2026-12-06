@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Stage 0 data check (PROJECT_BRIEF.md, section 6).
+"""Stage 0 data check.
 
 For each test recording: confirm that EEG and ECG can be merged sample by sample, detect
 R-peaks with NeuroKit2, summarise inter-beat intervals, and average the uncleaned EEG

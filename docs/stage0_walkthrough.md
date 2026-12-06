@@ -1,6 +1,6 @@
 # Step 1 walkthrough: are the data fit for the question?
 
-This page explains what step 1 (called "Stage 0" in the brief) checked, why each check matters, and what came out.
+This page explains what step 1 (also called "Stage 0") checked, why each check matters, and what came out.
 The numbers are copied from the tables in `reports/`. The short version is in
 [`reports/stage0_report.md`](../reports/stage0_report.md).
 

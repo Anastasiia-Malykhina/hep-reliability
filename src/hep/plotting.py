@@ -183,7 +183,7 @@ def plot_detector_qc(examples: list[dict], table, limits: dict, path) -> plt.Fig
     a_ibi.set_ylim(-0.4, 100 * limits["bad_ibi_max"] + 0.9)
     a_ibi.set_xlabel("Session")
     a_ibi.set_xlim(0, len(sess) + 1)
-    a_ibi.text(len(sess) + 0.6, 100 * limits["bad_ibi_max"] + 0.15, "limit in the brief", ha="right", va="bottom",
+    a_ibi.text(len(sess) + 0.6, 100 * limits["bad_ibi_max"] + 0.15, "planned limit", ha="right", va="bottom",
                fontsize=TICK, color="0.35")
     a_pos.text(0.6, 100 * limits["at_qrs_min"] - 4, "required", ha="left", va="top", fontsize=TICK, color="0.35")
     fig.savefig(path)
@@ -268,5 +268,34 @@ def plot_roadmap(steps: list[dict], path) -> plt.Figure:
             ax.annotate("", xy=(x0 + width + gap - 0.004, 0.57), xytext=(x0 + width + 0.004, 0.57),
                         arrowprops={"arrowstyle": "-|>", "color": "0.5", "lw": 0.8, "mutation_scale": 7})
     fig.subplots_adjust(left=0.01, right=0.99, top=0.98, bottom=0.02)
+    fig.savefig(path)
+    return fig
+
+
+def plot_rpeak_benchmark(table, limits: dict, path) -> plt.Figure:
+    """Share of marks at the QRS per recording: the project's own detector against NeuroKit2."""
+    set_style()
+    parts = [("B", "Dataset B: session"), ("A", "Dataset A: participant")]
+    sizes = [max(len(table[table["dataset"] == d]), 1) for d, _ in parts]
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.6), sharey=True, gridspec_kw={"width_ratios": [4, 1.1], "wspace": 0.06})
+    for ax, (dataset, xlabel) in zip(axes, parts):
+        part = table[table["dataset"] == dataset].reset_index(drop=True)
+        x = np.arange(len(part))
+        ax.axhline(100 * limits["at_qrs_min"], color="0.35", lw=0.5, ls=":")
+        ax.plot(x, 100 * part["ref_peaks_at_qrs_frac"], ls="none", marker="o", ms=3.2, mfc="white", mec=SURROGATE,
+                mew=0.9, label="NeuroKit2")
+        ax.plot(x, 100 * part["own_peaks_at_qrs_frac"], ls="none", marker="o", ms=3.2, color=REAL, label="Own detector")
+        ax.set_xlabel(xlabel)
+        ax.set_xlim(-0.8, len(part) - 0.2)
+        if dataset == "B":
+            ticks = [k for k in x if (k + 1) % 10 == 0 or k == 0]
+            ax.set_xticks(ticks, [part["recording"][k].lstrip("0") for k in ticks])
+        else:
+            ax.set_xticks(x, [str(r).replace("sub-", "") for r in part["recording"]])
+    axes[0].set_ylabel("Marks at the QRS complex (%)")
+    axes[0].set_ylim(-4, 104)
+    axes[0].legend(loc="lower right", ncol=2, handletextpad=0.2, columnspacing=1.0)
+    axes[0].set_title("Share of heartbeat marks placed on the QRS complex, per recording")
+    fig.subplots_adjust(left=0.085, right=0.985, top=0.9, bottom=0.17)
     fig.savefig(path)
     return fig

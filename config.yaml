@@ -13,10 +13,12 @@ dataset_a:                   # OpenNeuro ds003838 (Pavlov et al. 2022), CC0
   # Public OpenNeuro bucket, addressed as <bucket>.s3.amazonaws.com
   s3_base: https://openneuro.org.s3.amazonaws.com/
   sfreq: 1000
-  # sub-032 was named in the brief; the other four were drawn at random (numpy
+  # sub-032 was fixed in the project plan; the other four were drawn at random (numpy
   # default_rng(20261126).choice, no replacement) from the 64 other participants
   # that have both EEG and ECG.
   stage0_subjects: [sub-032, sub-034, sub-038, sub-047, sub-090]
+  # Accepted for the analysis on 2026-12-06. The planned artifact check passed in 3 of 5
+  # participants (criterion 5 of 5, not met); the timing check passed in 5 of 5.
 
 dataset_b:                   # Liu et al. 2024, figshare 24877770, CC BY 4.0
   name: liu2024
@@ -30,7 +32,7 @@ dataset_b:                   # Liu et al. 2024, figshare 24877770, CC BY 4.0
 stage0:
   ibi_min_ms: 400            # inter-beat intervals outside [min, max] count as implausible
   ibi_max_ms: 1500
-  max_bad_ibi_frac: 0.05     # go/no-go threshold from the brief
+  max_bad_ibi_frac: 0.05     # go/no-go threshold from the project plan
   ecg_plot_start_s: 60       # 10 s excerpt shown in the ECG figure
   ecg_plot_dur_s: 10
   epoch_tmin: -0.2
@@ -41,3 +43,13 @@ stage0:
   qrs_tolerance_ms: 30             # a detected peak counts as 'at the QRS' within this distance of the steepest ECG slope
   min_peaks_at_qrs_frac: 0.95      # a recording passes the position check when more than this share of marks is at the QRS
   cfa_filter_hz: [0.5, 40]         # supplementary CFA check only; the primary check uses the EEG as shared
+
+step2:                             # fixed on 2026-12-06, before any HEP is computed
+  rpeak_match_tolerance_ms: 30     # two detectors agree on a beat within this distance
+  # A recording is used only if the project's own detector passes both checks on it:
+  #   share of implausible intervals below stage0.max_bad_ibi_frac, and
+  #   share of marks at the QRS above stage0.min_peaks_at_qrs_frac.
+  # Dataset B, sessions 1-14: the ECG has a different shape (QRS about four times smaller).
+  # They are kept and go through the same rule. Every dataset B result is reported twice:
+  # for all usable sessions, and for sessions 15-60 only.
+  dataset_b_early_block: [1, 14]

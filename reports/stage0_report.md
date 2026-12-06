@@ -5,7 +5,7 @@ Date: 2026-11-26. Produced by `scripts/00_download.py` and `scripts/00_check_dat
 
 ## Verdict
 
-| Dataset | Criterion in the brief | Result |
+| Dataset | Planned criterion | Result |
 | --- | --- | --- |
 | A (ds003838, 5 participants) | under 5% implausible intervals in all five | **Met.** 0% in four participants, 3.7% in sub-038. |
 | A | visible cardiac field artifact (CFA) at 0 ms in all five | **Not met as written.** Clear in sub-032, sub-034 and sub-047. Present in sub-090 but hidden by slow drift until the EEG is filtered. Not clearly present in sub-038. |

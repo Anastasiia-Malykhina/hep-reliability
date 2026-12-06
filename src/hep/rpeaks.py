@@ -1,7 +1,6 @@
 """R-peak detection and quality checks.
 
-``detect_rpeaks`` is the project's own detector and is still to be written (week 2,
-by Anastasiia). ``detect_rpeaks_neurokit`` wraps the library detector that it will be
+``detect_rpeaks`` is the project's own detector and is still to be written (step 2). ``detect_rpeaks_neurokit`` wraps the library detector that it will be
 benchmarked against, and that Stage 0 uses.
 """
 from __future__ import annotations
@@ -13,7 +12,7 @@ import numpy as np
 
 def detect_rpeaks(ecg: np.ndarray, sfreq: float) -> np.ndarray:
     """Own detector: band-pass, derivative, squaring, moving window, adaptive threshold."""
-    raise NotImplementedError("to be written in week 2")
+    raise NotImplementedError("to be written in step 2")
 
 
 def detect_rpeaks_neurokit(ecg: np.ndarray, sfreq: float, powerline: float = 50.0):
