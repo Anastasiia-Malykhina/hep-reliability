@@ -47,5 +47,6 @@ reports HEP reliability as a side result without saying so in the abstract would
 | OpenNeuro ds003670 (Gebodh et al. 2021) | 25 folders × up to 6 sessions, CC0, 77.5 GB | Yes (a channel named ECG) | Recorded during transcranial electrical stimulation with a tracking task. Stimulation artifacts make it a poor fit for a resting HEP. |
 | COG-BCI (Hinss et al. 2023, Scientific Data, PMC9918545) | 29 × 3 (abstract) | Not verified: the abstract does not mention ECG and the files were not inspected | Four cognitive tasks (MATB, N-Back, PVT, Flanker). Whether it has ECG and enough resting data is unknown. Worth checking only if a multi-person, multi-session set becomes necessary. |
 
-**Bottom line:** no open dataset was found that has many people, several sessions, resting EEG and ECG together.
+
+no open dataset was found that has many people, several sessions, resting EEG and ECG together.
 The two-dataset design in the brief (many people once, one person many times) stands.
